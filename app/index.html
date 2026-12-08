@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF/A Era</title>
+<meta name="description" content="Convert a folder of PDFs to PDF/A-3b (sRGB IEC61966-2.1), offline in your browser.">
+<meta name="theme-color" content="#1f4e79">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/icon-192.png" alt="" width="44" height="44">
+    <div>
+      <h1>PDF/A Era</h1>
+      <p class="sub">Converts every PDF in a folder to <b>PDF/A-3b</b> with an <b>sRGB IEC61966-2.1</b> output intent.
+        Results go to the <code>era</code> subfolder as <code>name_era.pdf</code>. Nothing leaves your computer.</p>
+    </div>
+  </header>
+
+  <section class="card" id="unsupported" hidden>
+    <b>This browser can't write to folders.</b> Open the app in Chrome or Edge on a desktop computer.
+  </section>
+
+  <section class="card controls">
+    <button id="pick" class="primary">Choose folder…</button>
+    <label><input type="checkbox" id="skip" checked> Skip files that already have a converted copy</label>
+    <label>Parallel jobs
+      <select id="jobs"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+    </label>
+    <button id="stop" hidden>Stop</button>
+  </section>
+
+  <section class="card" id="summary" hidden>
+    <div class="row">
+      <div id="folder"></div>
+      <div id="counts"></div>
+    </div>
+    <progress id="bar" value="0" max="1"></progress>
+  </section>
+
+  <table id="list" hidden>
+    <thead><tr><th>File</th><th class="num">Size</th><th class="num">Output</th><th>Status</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <footer>
+    <span id="engine">Engine: Ghostscript 10.06 (WebAssembly) · loading…</span>
+    <span>· <a href="https://github.com/jahody/pdfa-era">source</a> (AGPL-3.0)</span>
+  </footer>
+</main>
+</body>
+</html>
