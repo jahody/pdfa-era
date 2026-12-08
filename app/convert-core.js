@@ -48,6 +48,6 @@ export function convertWithModule(M, inputBytes, iccBytes, title) {
   catch (e) { if (typeof e?.status !== 'number') throw e; code = e.status; }
   let out = null;
   try { out = M.FS.readFile('/work/out.pdf'); } catch {}
-  if (code !== 0 || !out || out.length < 100) throw new Error(`Ghostscript exit code ${code}`);
+  if (code !== 0 || !out || out.length < 100) throw new Error(`Ghostscript skončil s chybou (kód ${code})`);
   return out;
 }

@@ -27,7 +27,7 @@ self.onmessage = async ({ data }) => {
     });
     const out = convertWithModule(M, input, iccBytes, null);
     if (log.some(l => /No pages will be processed|Couldn't initialise file/i.test(l))) {
-      throw new Error('Not a readable PDF (no pages could be converted)');
+      throw new Error('Soubor není čitelné PDF (nepodařilo se převést žádnou stránku)');
     }
     const bytes = out.slice().buffer; // copy out of the wasm heap so the instance can be freed
     self.postMessage({ id, ok: true, bytes, log }, [bytes]);

@@ -4,7 +4,7 @@ const OUT_DIR = 'era';
 const SUFFIX = '_era';
 
 const $ = id => document.getElementById(id);
-const fmt = n => n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`;
+const fmt = n => n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} kB` : `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
 const outName = name => name.replace(/\.pdf$/i, '') + SUFFIX + '.pdf';
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -21,15 +21,15 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!hadController) return;
     const a = document.createElement('a');
-    a.href = '#'; a.textContent = ' · New version ready, click to reload';
+    a.href = '#'; a.textContent = ' · Je připravená nová verze, klikněte pro načtení';
     a.onclick = e => { e.preventDefault(); location.reload(); };
     $('engine').appendChild(a);
   });
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
-    .then(() => { $('engine').textContent = 'Engine: Ghostscript 10.06 (WebAssembly) · works offline'; })
-    .catch(() => { $('engine').textContent = 'Engine: Ghostscript 10.06 (WebAssembly)'; });
+    .then(() => { $('engine').textContent = 'Převod: Ghostscript 10.06 (WebAssembly) · funguje i offline'; })
+    .catch(() => { $('engine').textContent = 'Převod: Ghostscript 10.06 (WebAssembly)'; });
 } else {
-  $('engine').textContent = 'Engine: Ghostscript 10.06 (WebAssembly)';
+  $('engine').textContent = 'Převod: Ghostscript 10.06 (WebAssembly)';
 }
 
 $('pick').addEventListener('click', async () => {
@@ -64,7 +64,7 @@ async function run(dir) {
   const tbody = document.querySelector('#list tbody');
   tbody.innerHTML = '';
   $('list').hidden = files.length === 0;
-  if (!files.length) { $('counts').textContent = 'No PDF files in this folder.'; $('bar').value = 0; return; }
+  if (!files.length) { $('counts').textContent = 'V této složce nejsou žádné PDF soubory.'; $('bar').value = 0; return; }
 
   const outDir = await dir.getDirectoryHandle(OUT_DIR, { create: true });
   const existing = new Set();
@@ -75,7 +75,7 @@ async function run(dir) {
     const file = await handle.getFile();
     const tr = document.createElement('tr');
     tr.innerHTML = `<td class="name">${esc(handle.name)}</td><td class="num">${fmt(file.size)}</td>` +
-      `<td class="num out"></td><td class="status st-wait">Waiting</td>`;
+      `<td class="num out"></td><td class="status st-wait">Čeká</td>`;
     tbody.appendChild(tr);
     jobs.push({ handle, file, tr, target: outName(handle.name) });
   }
@@ -86,13 +86,13 @@ async function run(dir) {
   const update = () => {
     const done = counts.ok + counts.skip + counts.err;
     $('bar').max = total; $('bar').value = done;
-    $('counts').textContent = `${done} / ${total} · ${counts.ok} converted` +
-      (counts.check ? ` (${counts.check} worth checking)` : '') + ` · ${counts.skip} skipped · ${counts.err} failed`;
+    $('counts').textContent = `${done} / ${total} · převedeno ${counts.ok}` +
+      (counts.check ? ` (${counts.check} ke kontrole)` : '') + ` · přeskočeno ${counts.skip} · selhalo ${counts.err}`;
   };
   update();
 
   const queue = jobs.filter(j => {
-    if (skip && existing.has(j.target)) { counts.skip++; setStatus(j.tr, 'st-skip', 'Skipped (already in era)'); return false; }
+    if (skip && existing.has(j.target)) { counts.skip++; setStatus(j.tr, 'st-skip', 'Přeskočeno (už je ve složce era)'); return false; }
     return true;
   });
   update();
@@ -104,7 +104,7 @@ async function run(dir) {
   const convert = (worker, file) => new Promise((resolve, reject) => {
     const id = Math.random().toString(36).slice(2);
     worker.onmessage = ({ data }) => data.id === id && resolve(data);
-    worker.onerror = e => reject(new Error(e.message || 'Worker crashed'));
+    worker.onerror = e => reject(new Error(e.message || 'Převod spadl (možná došla paměť)'));
     worker.postMessage({ id, file });
   });
 
@@ -113,7 +113,7 @@ async function run(dir) {
     while (queue.length && !stopped) {
       const job = queue.shift();
       const t0 = performance.now();
-      setStatus(job.tr, 'st-run', 'Converting…');
+      setStatus(job.tr, 'st-run', 'Převádím…');
       try {
         const res = await convert(worker, job.file);
         if (!res.ok) throw Object.assign(new Error(res.error), { log: res.log });
@@ -128,23 +128,23 @@ async function run(dir) {
         const sum = summarize(res.log);
         if (sum.level === 'warn') counts.check++;
         setStatus(job.tr, sum.level === 'warn' ? 'st-warn' : 'st-ok',
-          `${sum.level === 'warn' ? '⚠' : '✓'} ${esc(job.target)} <span class="st-wait">(${secs}s)</span>` +
+          `${sum.level === 'warn' ? '⚠' : '✓'} ${esc(job.target)} <span class="st-wait">(${secs.replace('.', ',')} s)</span>` +
           (sum.items.length ? `<ul class="notes">${sum.items.map(x =>
             `<li class="note-${x.level}">${esc(x.text)}</li>`).join('')}</ul>` : '') +
-          (raw ? `<details><summary>Raw Ghostscript output</summary><pre>${esc(raw)}</pre></details>` : ''));
+          (raw ? `<details><summary>Původní výpis Ghostscriptu</summary><pre>${esc(raw)}</pre></details>` : ''));
       } catch (e) {
-        if (stopped) { setStatus(job.tr, 'st-skip', 'Stopped'); return; }
+        if (stopped) { setStatus(job.tr, 'st-skip', 'Zastaveno'); return; }
         if (!e.log) { worker.terminate(); worker = spawn(); } // worker crashed (e.g. out of memory): start a fresh one
         counts.err++;
         const log = (e.log || []).join('\n').trim();
         setStatus(job.tr, 'st-err', `✗ ${esc(e.message)}` +
-          (log ? `<details><summary>Ghostscript output</summary><pre>${esc(log)}</pre></details>` : ''));
+          (log ? `<details><summary>Výpis Ghostscriptu</summary><pre>${esc(log)}</pre></details>` : ''));
       }
       update();
     }
   }));
 
-  for (const j of queue) setStatus(j.tr, 'st-skip', 'Stopped');
+  for (const j of queue) setStatus(j.tr, 'st-skip', 'Zastaveno');
   workers.forEach(w => w.terminate());
   workers = [];
   $('pick').disabled = false; $('stop').hidden = true;
