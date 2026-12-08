@@ -3,8 +3,9 @@
 A small offline PWA that converts every PDF in a chosen folder to **PDF/A-3b** with an
 **sRGB IEC61966-2.1** output intent.
 
-- Pick a folder → the app creates `era/` inside it and writes `name_era.pdf` for each `name.pdf`.
-- Only the chosen folder is processed (no subfolders). Originals are never modified.
+- Pick a folder (button or drag and drop) → tick the PDFs to convert → **Převést**. The app creates `era/`
+  inside the folder and writes `name_era.pdf` for each `name.pdf`. Files already in `era/` start unticked.
+- Only the chosen folder is listed (no subfolders). Originals are never modified. The UI is in Czech.
 - Conversion runs locally in the browser with Ghostscript 10.06 compiled to WebAssembly
   ([@okathira/ghostpdl-wasm](https://github.com/okathira/ghostpdl-wasm)). No file is uploaded.
 - Works in **Chrome and Edge** on desktop (needs the File System Access API). Install it from the

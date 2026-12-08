@@ -17,8 +17,24 @@ h1 { margin: 0 0 2px; font-size: 22px; }
 .sub { margin: 0; color: var(--muted); max-width: 62ch; }
 code { font-size: 0.92em; background: var(--line); padding: 1px 5px; border-radius: 4px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
-.controls { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
-.controls label { color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.step { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.num-badge { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--line); color: var(--muted);
+  display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; }
+.hint { color: var(--muted); }
+.folder { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); word-break: break-word; }
+.drop { border-style: dashed; border-width: 2px; }
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 22px; align-items: center; }
+.links { color: var(--muted); font-size: 14px; }
+.links a { color: var(--brand); }
+th.chk, td.chk { width: 34px; padding-right: 0; }
+input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--brand); cursor: pointer; }
+#list tbody tr { cursor: pointer; }
+#list tbody tr:hover { background: color-mix(in srgb, var(--line) 35%, transparent); }
+#list tbody tr.off td.name, #list tbody tr.off td.num { color: var(--muted); }
+#dropOverlay { position: fixed; inset: 0; background: color-mix(in srgb, var(--brand) 18%, transparent);
+  border: 4px dashed var(--brand); display: grid; place-items: center; z-index: 10; pointer-events: none; }
+#dropOverlay div { background: var(--card); color: var(--ink); padding: 18px 28px; border-radius: 12px; font-size: 20px; font-weight: 600; }
+[hidden] { display: none !important; }
 button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--card); color: var(--ink); cursor: pointer; }
 button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }

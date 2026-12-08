@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF/A Era</title>
-<meta name="description" content="Převede všechna PDF ve složce do PDF/A-3b (sRGB IEC61966-2.1), offline přímo v prohlížeči.">
+<meta name="description" content="Převede PDF ze složky do PDF/A-3b (sRGB IEC61966-2.1), offline přímo v prohlížeči.">
 <meta name="theme-color" content="#1f4e79">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -18,8 +18,8 @@
     <img src="icons/icon-192.png" alt="" width="44" height="44">
     <div>
       <h1>PDF/A Era</h1>
-      <p class="sub">Převede všechna PDF ve vybrané složce do formátu <b>PDF/A-3b</b> s výstupním profilem <b>sRGB IEC61966-2.1</b>.
-        Výsledky uloží do podsložky <code>era</code> jako <code>název_era.pdf</code>. Soubory neopouštějí váš počítač.</p>
+      <p class="sub">Převádí PDF do formátu <b>PDF/A-3b</b> s výstupním profilem <b>sRGB IEC61966-2.1</b>.
+        Převedené soubory uloží do podsložky <code>era</code> jako <code>název_era.pdf</code>. Soubory neopouštějí váš počítač.</p>
     </div>
   </header>
 
@@ -27,24 +27,40 @@
     <b>Tento prohlížeč neumí zapisovat do složek.</b> Otevřete aplikaci v Chrome nebo Edge na počítači.
   </section>
 
-  <section class="card controls">
-    <button id="pick" class="primary">Vybrat složku…</button>
-    <label><input type="checkbox" id="skip" checked> Přeskočit soubory, které už jsou převedené</label>
-    <button id="stop" hidden>Zastavit</button>
-  </section>
-
-  <section class="card" id="summary" hidden>
-    <div class="row">
-      <div id="folder"></div>
-      <div id="counts"></div>
+  <section class="card drop" id="drop">
+    <div class="step"><span class="num-badge">1</span>
+      <button id="pick" class="primary">Vybrat složku…</button>
+      <span class="hint">nebo sem složku přetáhněte myší</span>
     </div>
-    <progress id="bar" value="0" max="1"></progress>
+    <div id="folder" class="folder" hidden></div>
   </section>
 
-  <table id="list" hidden>
-    <thead><tr><th>Soubor</th><th class="num">Velikost</th><th class="num">Výstup</th><th>Stav</th></tr></thead>
-    <tbody></tbody>
-  </table>
+  <section id="pickArea" hidden>
+    <div class="card toolbar">
+      <div class="step"><span class="num-badge">2</span>
+        <span>Zaškrtněte soubory k převodu</span>
+        <span class="links"><a href="#" id="all">vybrat vše</a> · <a href="#" id="none">nic</a></span>
+      </div>
+      <div class="step"><span class="num-badge">3</span>
+        <button id="convert" class="primary" disabled>Převést</button>
+        <button id="stop" hidden>Zastavit</button>
+      </div>
+    </div>
+
+    <div class="card" id="progressCard" hidden>
+      <div class="row"><div id="counts"></div></div>
+      <progress id="bar" value="0" max="1"></progress>
+    </div>
+
+    <table id="list">
+      <thead><tr><th class="chk"><input type="checkbox" id="chkAll" aria-label="Vybrat vše"></th>
+        <th>Soubor</th><th class="num">Velikost</th><th class="num">Výstup</th><th>Stav</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="empty" class="card" hidden>V této složce nejsou žádné PDF soubory.</p>
+  </section>
+
+  <div id="dropOverlay" hidden><div>Pusťte složku sem</div></div>
 
   <footer>
     <span id="engine">Převod: Ghostscript 10.06 (WebAssembly) · načítám…</span>
