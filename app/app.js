@@ -1,3 +1,5 @@
+import { summarize } from './notes.js';
+
 const OUT_DIR = 'era';
 const SUFFIX = '_era';
 
@@ -15,6 +17,14 @@ if (!('showDirectoryPicker' in window)) {
 }
 
 if ('serviceWorker' in navigator) {
+  const hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    const a = document.createElement('a');
+    a.href = '#'; a.textContent = ' · New version ready, click to reload';
+    a.onclick = e => { e.preventDefault(); location.reload(); };
+    $('engine').appendChild(a);
+  });
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready)
     .then(() => { $('engine').textContent = 'Engine: Ghostscript 10.06 (WebAssembly) · works offline'; })
     .catch(() => { $('engine').textContent = 'Engine: Ghostscript 10.06 (WebAssembly)'; });
@@ -71,12 +81,13 @@ async function run(dir) {
   }
 
   const skip = $('skip').checked;
-  const counts = { ok: 0, skip: 0, err: 0 };
+  const counts = { ok: 0, skip: 0, err: 0, check: 0 };
   const total = jobs.length;
   const update = () => {
     const done = counts.ok + counts.skip + counts.err;
     $('bar').max = total; $('bar').value = done;
-    $('counts').textContent = `${done} / ${total} · ${counts.ok} converted · ${counts.skip} skipped · ${counts.err} failed`;
+    $('counts').textContent = `${done} / ${total} · ${counts.ok} converted` +
+      (counts.check ? ` (${counts.check} worth checking)` : '') + ` · ${counts.skip} skipped · ${counts.err} failed`;
   };
   update();
 
@@ -113,10 +124,14 @@ async function run(dir) {
         counts.ok++;
         job.tr.querySelector('.out').textContent = fmt(res.bytes.byteLength);
         const secs = ((performance.now() - t0) / 1000).toFixed(1);
-        const notes = res.log.join('\n').trim();
-        setStatus(job.tr, notes ? 'st-warn' : 'st-ok',
-          `✓ ${esc(job.target)} <span class="st-wait">(${secs}s)</span>` +
-          (notes ? `<details><summary>Ghostscript notes</summary><pre>${esc(notes)}</pre></details>` : ''));
+        const raw = res.log.join('\n').trim();
+        const sum = summarize(res.log);
+        if (sum.level === 'warn') counts.check++;
+        setStatus(job.tr, sum.level === 'warn' ? 'st-warn' : 'st-ok',
+          `${sum.level === 'warn' ? '⚠' : '✓'} ${esc(job.target)} <span class="st-wait">(${secs}s)</span>` +
+          (sum.items.length ? `<ul class="notes">${sum.items.map(x =>
+            `<li class="note-${x.level}">${esc(x.text)}</li>`).join('')}</ul>` : '') +
+          (raw ? `<details><summary>Raw Ghostscript output</summary><pre>${esc(raw)}</pre></details>` : ''));
       } catch (e) {
         if (stopped) { setStatus(job.tr, 'st-skip', 'Stopped'); return; }
         if (!e.log) { worker.terminate(); worker = spawn(); } // worker crashed (e.g. out of memory): start a fresh one
