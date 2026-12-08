@@ -1,6 +1,6 @@
 {
-  "name": "PDF/A Era",
-  "short_name": "PDF/A Era",
+  "name": "PDF/A EAR",
+  "short_name": "PDF/A EAR",
   "description": "Převede složku PDF do PDF/A-3b (sRGB IEC61966-2.1), offline.",
   "start_url": "./",
   "scope": "./",

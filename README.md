@@ -1,4 +1,4 @@
-# PDF/A Era
+# PDF/A EAR
 
 A small offline PWA that converts every PDF in a chosen folder to **PDF/A-3b** with an
 **sRGB IEC61966-2.1** output intent.
