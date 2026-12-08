@@ -1,7 +1,7 @@
 import { summarize } from './notes.js';
 
-const OUT_DIR = 'era';
-const SUFFIX = '_era';
+const OUT_DIR = 'EAR';
+const SUFFIX = '_ear';
 // Two files at a time: faster than one, and safe on memory even with large drawing sets.
 const PARALLEL_JOBS = Math.min(2, navigator.hardwareConcurrency || 2);
 
@@ -75,7 +75,7 @@ async function openFolder(handle) {
   try {
     const outDir = await dir.getDirectoryHandle(OUT_DIR);
     for await (const e of outDir.values()) if (e.kind === 'file') existing.add(e.name);
-  } catch { /* no era folder yet */ }
+  } catch { /* no EAR folder yet */ }
 
   $('folder').hidden = false;
   $('folder').innerHTML = `Složka <b>${esc(dir.name)}</b> · ${entries.length} PDF · výsledky půjdou do <b>${esc(dir.name)}/${OUT_DIR}/</b>`;
@@ -140,7 +140,7 @@ $('convert').addEventListener('click', async () => {
   // A dropped folder starts read-only; ask for write access now (this click counts as the user's gesture).
   if ((await dir.queryPermission({ mode: 'readwrite' })) !== 'granted' &&
       (await dir.requestPermission({ mode: 'readwrite' })) !== 'granted') {
-    alert('Bez povolení zápisu do složky nelze vytvořit podsložku era.');
+    alert('Bez povolení zápisu do složky nelze vytvořit podsložku EAR.');
     return;
   }
   convert(checked());

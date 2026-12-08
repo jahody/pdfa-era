@@ -1,5 +1,5 @@
 // Cache-first service worker so the app (including the 15 MB Ghostscript engine) works offline.
-const CACHE = 'pdfa-era-v6'; // bump on every release so clients pick up new files
+const CACHE = 'pdfa-era-v7'; // bump on every release so clients pick up new files
 const ASSETS = [
   './', 'index.html', 'style.css', 'app.js', 'worker.js', 'convert-core.js', 'notes.js',
   'manifest.webmanifest', 'srgb-iec61966-2.1.icc',

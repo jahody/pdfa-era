@@ -7,7 +7,7 @@ for (const f of process.argv.slice(2)) {
   const M = await load({ print: s => log.push(s), printErr: s => log.push(s) });
   try {
     const out = convertWithModule(M, fs.readFileSync(f), icc, path.basename(f, '.pdf'));
-    const dst = f.replace(/\.pdf$/i, '_era.pdf'); fs.writeFileSync(dst, out);
+    const dst = f.replace(/\.pdf$/i, '_ear.pdf'); fs.writeFileSync(dst, out);
     console.log('OK', f, '->', dst, out.length, 'bytes', Date.now() - t, 'ms');
   } catch (e) { console.log('FAIL', f, e.message); }
   if (log.length) console.log('  log:', log.slice(0, 15).join('\n  '));
