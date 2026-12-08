@@ -24,7 +24,6 @@ button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid
 button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
 @media (prefers-color-scheme: dark) { button.primary { color: #0d1620; } }
 button:disabled { opacity: .55; cursor: default; }
-select { font: inherit; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
 .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 #folder { font-weight: 600; word-break: break-all; }
 #counts { color: var(--muted); font-variant-numeric: tabular-nums; }

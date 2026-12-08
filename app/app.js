@@ -2,6 +2,8 @@ import { summarize } from './notes.js';
 
 const OUT_DIR = 'era';
 const SUFFIX = '_era';
+// Two files at a time: faster than one, and safe on memory even with large drawing sets.
+const PARALLEL_JOBS = Math.min(2, navigator.hardwareConcurrency || 2);
 
 const $ = id => document.getElementById(id);
 const fmt = n => n < 1024 * 1024 ? `${(n / 1024).toFixed(0)} kB` : `${(n / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
@@ -98,7 +100,7 @@ async function run(dir) {
   update();
 
   $('pick').disabled = true; $('stop').hidden = false;
-  const n = Math.min(Number($('jobs').value) || 1, queue.length);
+  const n = Math.min(PARALLEL_JOBS, queue.length);
   const spawn = () => { const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); workers.push(w); return w; };
 
   const convert = (worker, file) => new Promise((resolve, reject) => {
